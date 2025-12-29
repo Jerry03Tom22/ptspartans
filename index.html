@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Dreamlife Wellness - Elite Club</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;800&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
+
+<style>
+:root { --gold: #d4af37; --bg-color: #050505; }
+body { margin: 0; font-family: 'Montserrat', sans-serif; background-color: var(--bg-color); color: #fff; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; background-image: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://www.transparenttextures.com/patterns/carbon-fibre.png'); min-height: 100vh; }
+
+/* Fixed Animated Background Text */
+/* MILLIONAIRE (Left to Right) */
+@keyframes moveTextLTR { 
+  0% { transform: translateX(-100%); } 
+  100% { transform: translateX(100%); } 
+}
+
+/* CONSISTENCY / Text4 (Right to Left) */
+@keyframes moveTextRTL { 
+  0% { transform: translateX(100%); } 
+  100% { transform: translateX(-100%); } 
+}
+
+.bg-text { position: fixed; font-size: 10vw; font-weight: 900; color: rgba(255, 255, 255, 0.05); z-index: -1; white-space: nowrap; user-select: none; pointer-events: none; }
+
+.text-anim { 
+  top: 20%; 
+  animation: moveTextLTR 15s linear infinite; 
+}
+
+.text4-anim { 
+  top: 64%; 
+  font-size: 5vw; /* Size chhoti kar di gayi hai */
+  animation: moveTextRTL 15s linear infinite; /* Right to Left animation */
+}
+
+/* Gradient text3 logic */
+.text3 { 
+  top: 70%; 
+  background: linear-gradient(to bottom, #f7ef8a 0%, #d4af37 50%, #8a6e2f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent; 
+}
+/* New Centered Discipline Header */
+.top-header { margin-top: 30px; margin-bottom: -20px; text-align: center; z-index: 10; }
+.top-header h2 { font-size: 1.5rem; letter-spacing: 12px; font-weight: 800; background: linear-gradient(to right, #f7ef8a, #d4af37, #8a6e2f); -webkit-background-clip: text; -webkit-text-fill-color: transparent; text-transform: uppercase; margin: 0; }
+
+.container { background: rgba(15, 15, 15, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(212, 175, 55, 0.3); padding: 40px; border-radius: 30px; width: 1100px; max-width: 95%; margin: 40px auto; box-shadow: 0 25px 50px rgba(0,0,0,0.8); text-align: center; position: relative; }
+.hidden { display: none !important; }
+
+h1 { font-family: 'Playfair Display', serif; font-size: 3.5rem; background: linear-gradient(to right, #d4af37, #f7ef8a, #d4af37); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+h2, h3 { color: var(--gold); text-transform: uppercase; letter-spacing: 2px; }
+
+select, input { width: 100%; padding: 15px; background: #111 !important; border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 12px; color: #fff !important; font-size: 14px; margin-bottom: 10px; box-sizing: border-box; outline: none; }
+textarea { width: 100%; padding: 12px; background: rgba(0, 0, 0, 0.3) !important; border: none; border-radius: 8px; color: #fff !important; font-size: 13px; margin-bottom: 5px; box-sizing: border-box; resize: none; font-family: 'Segoe UI', sans-serif; line-height: 1.4; overflow: hidden; }
+
+button { width: 100%; padding: 15px; margin-top: 5px; border: 1px solid var(--gold); border-radius: 12px; background: transparent; color: var(--gold); font-weight: 800; text-transform: uppercase; letter-spacing: 1px; cursor: pointer; transition: 0.4s; }
+button:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(212, 175, 55, 0.4); }
+
+/* Search Styles */
+.search-container { position: relative; margin-bottom: 30px; width: 100%; }
+.search-results { position: absolute; top: 100%; left: 0; right: 0; background: #151515; border: 1px solid var(--gold); border-radius: 12px; z-index: 100; max-height: 400px; overflow-y: auto; text-align: left; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
+.search-item { padding: 15px 20px; border-bottom: 1px solid #222; cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: 0.2s; }
+.search-item:hover { background: rgba(212, 175, 55, 0.15); }
+
+/* Clear Search Icon */
+#clearSearch { position: absolute; right: 15px; top: 15px; color: #555; cursor: pointer; font-size: 18px; z-index: 10; display: none; }
+#clearSearch:hover { color: var(--gold); }
+
+.grid-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 20px; }
+.action-card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.1); padding: 25px; border-radius: 20px; text-align: left; cursor: pointer; transition: 0.3s; }
+.action-card:hover { border-color: var(--gold); background: rgba(212, 175, 55, 0.05); }
+
+/* Category Header */
+.category-header { grid-column: 1 / -1; text-align: left; border-bottom: 1px solid var(--gold); margin-top: 30px; padding-bottom: 10px; }
+.category-header h3 { margin: 0; font-size: 1.5rem; color: var(--gold); }
+
+.result-card { background: rgba(255,255,255,0.02); border-radius: 20px; padding: 10px; border: 1px solid rgba(255,255,255,0.1); position: relative; }
+.result-card img { width: 100%; border-radius: 15px; cursor: pointer; display: block; }
+
+.video-date { font-size: 0.75rem; color: #888; margin-left: 10px; font-weight: 400; }
+
+.recruitment-row { display: flex; gap: 30px; text-align: left; margin-top: 20px; }
+.recruitment-col { flex: 1; background: rgba(255,255,255,0.02); padding: 20px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.1); }
+.copy-section { background: rgba(212, 175, 55, 0.08); margin-bottom: 20px; border: 1px dashed rgba(212, 175, 55, 0.4); padding: 15px; border-radius: 12px; }
+
+/* Remember Me Styles */
+.remember-me { display: flex; align-items: center; gap: 10px; margin-bottom: 15px; font-size: 13px; color: #888; cursor: pointer; }
+.remember-me input { width: auto; margin: 0; cursor: pointer; }
+
+@media(max-width: 800px) { .container { padding: 20px; } h1 { font-size: 2.2rem; } .recruitment-row { flex-direction: column; } .top-header h2 { font-size: 1.1rem; letter-spacing: 6px; } }
+</style>
+</head>
+<body>
+
+<div class="bg-text text-anim">MILLIONAIRE</div>
+<div class="bg-text text3">CONSISTENCY </div>
+<div class="bg-text text4-anim">I'm a BILLIONAIRE</div>
+
+<div class="top-header">
+    <h2>DISCIPLINE + FOCUS = SUCCESS</h2>
+</div>
+
+<div class="container" id="home">
+  <p style="color: var(--gold); letter-spacing: 5px; font-weight: 700;">EST. 2025</p>
+  <h1>DREAMLIFE WELLNESS CLUB</h1>
+  <button onclick="showLogin('business')">Business Dashboard</button>
+  <button onclick="showLogin('customer')" style="margin-top:20px; border-color: #fff; color: #fff;">Enter Customer Hub</button>
+</div>
+
+<div class="container hidden" id="businessLogin">
+  <h2 style="color:var(--gold)">Authentication</h2>
+  <form id="loginForm" style="margin-top:30px;">
+    <input id="bEmail" type="email" placeholder="Access Email" required>
+    <input id="bPass" type="password" placeholder="Security Key" required>
+    <label class="remember-me">
+      <input type="checkbox" id="rememberMe"> Keep me logged in on this device
+    </label>
+    <button type="submit">Unlock Dashboard</button>
+  </form>
+  <p onclick="goHome()" style="cursor:pointer; color:#555; margin-top:20px;">Return Home</p>
+</div>
+
+<div class="container hidden" id="businessDashboard">
+  <h2 style="color:var(--gold)">Executive Suite</h2>
+  <div class="search-container">
+    <input type="text" id="globalSearch" placeholder="🔍 Search in 2025 (e.g. LDR, Health Camp...)" oninput="performGlobalSearch()">
+    <span id="clearSearch" onclick="clearSearchField()">✖</span>
+    <div id="searchResults" class="search-results hidden"></div>
+  </div>
+  <div class="grid-layout">
+    <div class="action-card" onclick="openArchive('university', '🎓 UNIVERSITY')"><h3>🎓 UNIVERSITY LECTURES</h3></div>
+    <div class="action-card" onclick="openArchive('skills', '🎯 SKILLS')"><h3>🎯 SKILLS DEVELOPMENT CALL</h3></div>
+    <div class="action-card" onclick="openArchive('diamond', '💎 DIAMOND WORKSHOP')"><h3>💎 DIAMOND & LDR</h3></div>
+    <div class="action-card" onclick="openArchive('special', '🏠 HOM')"><h3>🏠 HOM LINKS</h3></div>
+    <div class="action-card" onclick="openArchive('month_calls_master', '📅 MONTH CALL (MASTER)')"><h3>📅 MONTH CALL</h3></div>
+    <div class="action-card" onclick="openMessages()"><h3>📩 RECRUITMENT MSGS</h3></div>
+  </div>
+  <button onclick="signOutUser()" style="border:none; color:#555; margin-top:40px;">Sign Out</button>
+</div>
+
+<div class="container hidden" id="archivePage">
+  <h2 style="color:var(--gold)" id="archiveTitle">Training Archive</h2>
+  <div id="filterSection" style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+    <select id="yearSelect" style="flex:1" onchange="loadArchiveData()"></select>
+    <select id="monthSelect" style="flex:1" onchange="loadArchiveData()">
+        <option value="january">January</option><option value="february">February</option><option value="march">March</option><option value="april">April</option><option value="may">May</option><option value="june">June</option><option value="july">July</option><option value="august">August</option><option value="september">September</option><option value="october">October</option><option value="novemeber">November</option><option value="december">December</option>
+    </select>
+    <select id="sortSelect" class="hidden" style="flex:1" onchange="renderSortedData()">
+        <option value="date">Sort: Date Wise (Newest First)</option>
+        <option value="dateOldest">Sort: Date Wise (Oldest First)</option>
+        <option value="month">Sort: Month Wise</option>
+        <option value="az">Sort: Title A-Z</option>
+        <option value="za">Sort: Title Z-A</option>
+    </select>
+  </div>
+  <button id="showAllBtn" class="hidden" onclick="loadAllMonthsData()" style="margin-bottom:20px; border-color: #fff; color: #fff;">Show All Records</button>
+  <div id="archiveContent" class="grid-layout"></div>
+  <button onclick="goDashboard()" style="border:none; margin-top:30px;">Back</button>
+</div>
+
+<div class="container hidden" id="messagePage">
+    <h2>Recruitment Tools</h2>
+    <div class="recruitment-row">
+        <div class="recruitment-col">
+            <h3>1. Invitation</h3>
+            <div class="copy-section"><label>HINDI</label><textarea id="invHin" rows="17" readonly></textarea><button onclick="copyText('invHin')">Copy</button></div>
+            <div class="copy-section"><label>ENGLISH</label><textarea id="invEng" rows="17" readonly></textarea><button onclick="copyText('invEng')">Copy</button></div>
+            <div class="copy-section"><label>GUJARATI</label><textarea id="invGuj" rows="17" readonly></textarea><button onclick="copyText('invGuj')">Copy</button></div>
+        </div>
+        <div class="recruitment-col">
+            <h3>2. Registration</h3>
+            <div class="copy-section"><label>HINDI</label><textarea id="regHin" rows="17" readonly></textarea><button onclick="copyText('regHin')">Copy</button></div>
+            <div class="copy-section"><label>ENGLISH</label><textarea id="regEng" rows="17" readonly></textarea><button onclick="copyText('regEng')">Copy</button></div>
+            <div class="copy-section"><label>GUJARATI</label><textarea id="regGuj" rows="17" readonly></textarea><button onclick="copyText('regGuj')">Copy</button></div>
+        </div>
+    </div>
+    <button onclick="goDashboard()">Back</button>
+</div>
+
+<div class="container hidden" id="customerDashboard">
+    <h2 style="color:var(--gold)">Wellness Portfolio</h2>
+    <div class="grid-layout">
+        <div class="action-card" onclick="openCustomerSection('weight_gain')"><h3>Weight Gain</h3></div>
+        <div class="action-card" onclick="openCustomerSection('weight_loss')"><h3>Weight Loss</h3></div>
+        <div class="action-card" onclick="openCustomerSection('skin')"><h3>Skin Results</h3></div>
+    </div>
+    <button onclick="goHome()" style="border:none; margin-top:30px;">Exit</button>
+</div>
+
+<div class="container hidden" id="customerResults">
+    <h2 id="sectionTitle">Results</h2>
+    <div id="resultsContent"></div>
+    <button onclick="navigateTo('customerDashboard')">Back</button>
+</div>
+
+<div id="imageModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.95); justify-content:center; align-items:center; z-index:9999;">
+    <img id="modalImg" src="" style="max-width:90%; max-height:80vh; border:2px solid var(--gold);">
+</div>
+
+<script>
+// --- GLOBAL VARIABLES & FIREBASE ---
+const firebaseConfig = { apiKey: "AIzaSyBUvB56mbM2lxz4m8F7n7dB1aWi97xQOGQ", authDomain: "dreamlife-wellness-club.firebaseapp.com", projectId: "dreamlife-wellness-club" };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.firestore();
+
+// Shared Constants to avoid repetition
+const COLLECTIONS_LIST = ["university", "skills", "diamond", "special"];
+const MONTHS_LIST = ["january","february","march","april","may","june","july","august","september","october","novemeber","december"];
+
+// --- AUTHENTICATION & NAVIGATION ---
+auth.onAuthStateChanged((user) => {
+    if (user && (window.location.hash === "" || window.location.hash === "#home" || window.location.hash === "#businessLogin")) {
+        navigateTo('businessDashboard');
+    }
+});
+
+function signOutUser() { auth.signOut().then(() => goHome()); }
+
+function hideAll() { document.querySelectorAll('.container').forEach(c=>c.classList.add('hidden')); }
+
+function navigateTo(id, push=true) { 
+    hideAll(); 
+    document.getElementById(id).classList.remove('hidden'); 
+    if(id === 'businessDashboard') clearSearchField();
+    if(push) history.pushState({screen: id}, "", "#"+id); 
+}
+
+// Back button handler
+window.onpopstate = (e) => {
+    if (document.getElementById("imageModal").style.display === "flex") {
+        document.getElementById("imageModal").style.display = "none";
+        history.pushState({screen: 'customerResults'}, "", "#customerResults");
+    } else {
+        navigateTo(e.state ? e.state.screen : 'home', false);
+    }
+};
+
+// --- DATA FETCHING (MESSAGES & SEARCH) ---
+function loadRecruitmentTexts() {
+    db.collection("recruitmentMessages").doc("texts").onSnapshot((doc) => {
+        if (doc.exists) {
+            const d = doc.data();
+            ["invHin", "invEng", "invGuj", "regHin", "regEng", "regGuj"].forEach(id => { 
+                document.getElementById(id).value = d[id] || ""; 
+            });
+        }
+    });
+}
+loadRecruitmentTexts();
+
+// Initialize Years
+const yearSelect = document.getElementById("yearSelect");
+for(let y=2025; y<=2075; y++) { 
+    let opt = document.createElement("option"); opt.value = y; opt.innerHTML = y; yearSelect.appendChild(opt); 
+}
+
+async function performGlobalSearch() {
+    const q = document.getElementById("globalSearch").value.toLowerCase();
+    const resultsBox = document.getElementById("searchResults");
+    const clearBtn = document.getElementById("clearSearch");
+    
+    q.length > 0 ? clearBtn.style.display = "block" : clearBtn.style.display = "none";
+    if(q.length < 2) { resultsBox.classList.add('hidden'); return; }
+    
+    resultsBox.innerHTML = "<p style='padding:15px; color:var(--gold)'>Searching...</p>";
+    resultsBox.classList.remove('hidden');
+    
+    let hits = [];
+    let searchPromises = [];
+    
+    COLLECTIONS_LIST.forEach(coll => {
+        MONTHS_LIST.forEach(mon => {
+            searchPromises.push(db.collection(coll).doc("2025").collection("months").doc(mon).get().then(doc => {
+                if(doc.exists) {
+                    const data = doc.data();
+                    for(let i=1; i<=10; i++) {
+                        const title = data["title"+i] || "";
+                        if(data["link"+i] && title.toLowerCase().includes(q)) {
+                            hits.push({ title, link: data["link"+i], coll, mon,date: data["date"+i] || ""});
+                        }
+                    }
+                }
+            }));
+        });
+    });
+    
+    await Promise.all(searchPromises);
+    resultsBox.innerHTML = hits.length === 0 ? "<p style='padding:15px;'>No results found.</p>" : 
+    hits.map(h => `
+        <div class="search-item" onclick="window.open('${h.link}', '_blank')">
+            <div style="flex:1">
+                <strong style="color:var(--gold); font-size:14px;">${h.title}</strong><br>
+                <span style="font-size:11px; color:#888;">
+                    ${h.coll.toUpperCase()} • ${h.mon.toUpperCase()} • ${h.date} </span>
+            </div>
+            <div style="color:var(--gold)">➔</div>
+        </div>`).join('');
+}
+
+// --- ARCHIVE ENGINE ---
+let activeColl = "", allLoadedData = []; 
+
+function openArchive(coll, title) {
+    activeColl = coll;
+    document.getElementById("archiveTitle").innerText = title;
+    document.getElementById("archiveContent").innerHTML = ""; 
+    document.getElementById("sortSelect").classList.add('hidden');
+    coll === "month_calls_master" ? document.getElementById("showAllBtn").classList.remove('hidden') : document.getElementById("showAllBtn").classList.add('hidden');
+    navigateTo('archivePage');
+    loadArchiveData();
+}
+
+async function loadArchiveData() {
+    const content = document.getElementById("archiveContent");
+    content.innerHTML = "<p>Retrieving Data...</p>"; 
+    document.getElementById("sortSelect").classList.add('hidden');
+    
+    const year = yearSelect.value, month = document.getElementById("monthSelect").value;
+    const targets = (activeColl === "month_calls_master") ? COLLECTIONS_LIST : [activeColl];
+    
+    let allHTML = "", found = false;
+    for (const coll of targets) {
+        const doc = await db.collection(coll).doc(year).collection("months").doc(month).get();
+        if (doc.exists) {
+            found = true;
+            const d = doc.data();
+            allHTML += `<div class="category-header"><h3>${coll.toUpperCase()}</h3></div>`;
+            for (let i = 1; i <= 10; i++) {
+                if (d["link" + i]) {
+                    const vid = d["link" + i].match(/(?:v=|be\/)([^&\s]+)/)?.[1];
+                    allHTML += `<div class="action-card"><h4 style="color:var(--gold); display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;"><span>${d["title"+i]}</span><span class="video-date">${d["date"+i]||""}</span></h4><img src="https://img.youtube.com/vi/${vid}/mqdefault.jpg" style="width:100%; border-radius:10px;"><button onclick="navigator.clipboard.writeText('${d["link"+i]}'); alert('Copied!')">Copy Link</button><button onclick="window.open('${d["link"+i]}', '_blank')" style="border-color:red; color:red; margin-top:8px;">Watch Now</button></div>`;
+                }
+            }
+        }
+    }
+    content.innerHTML = found ? allHTML : "<p style='color:#555;'>No records found for this selection.</p>";
+}
+
+async function loadAllMonthsData() {
+    const content = document.getElementById("archiveContent");
+    content.innerHTML = "<p>Loading Full Database...</p>";
+    const year = yearSelect.value;
+    allLoadedData = [];
+    
+    let promises = [];
+    COLLECTIONS_LIST.forEach(coll => {
+        MONTHS_LIST.forEach(mon => {
+            promises.push(db.collection(coll).doc(year).collection("months").doc(mon).get().then(doc => {
+                if(doc.exists) {
+                    const d = doc.data();
+                    for(let i=1; i<=10; i++) {
+                        if(d["link"+i]) allLoadedData.push({ title: d["title"+i], link: d["link"+i], date: d["date"+i]||"", month: mon, coll, mIdx: MONTHS_LIST.indexOf(mon) });
+                    }
+                }
+            }));
+        });
+    });
+    
+    await Promise.all(promises);
+    document.getElementById("sortSelect").classList.remove('hidden');
+    renderSortedData();
+}
+
+function renderSortedData() {
+    const sortType = document.getElementById("sortSelect").value;
+    const content = document.getElementById("archiveContent");
+    let html = "";
+
+    COLLECTIONS_LIST.forEach(collName => {
+        let filtered = allLoadedData.filter(item => item.coll === collName);
+        if(filtered.length > 0) {
+            html += `<div class="category-header"><h3>${collName.toUpperCase()}</h3></div>`;
+            
+            // Sorting Logic
+            if(sortType === "az") filtered.sort((a,b) => a.title.localeCompare(b.title));
+            else if(sortType === "za") filtered.sort((a,b) => b.title.localeCompare(a.title));
+            else if(sortType === "date") filtered.sort((a,b) => new Date(b.date || '1900-01-01') - new Date(a.date || '1900-01-01'));
+            else if(sortType === "dateOldest") filtered.sort((a,b) => new Date(a.date || '9999-12-31') - new Date(b.date || '9999-12-31'));
+            else filtered.sort((a,b) => a.mIdx - b.mIdx);
+
+            filtered.forEach(item => {
+                const vid = item.link.match(/(?:v=|be\/)([^&\s]+)/)?.[1];
+                html += `<div class="action-card"><h4 style="color:var(--gold); display:flex; flex-direction:column; gap:5px; margin-bottom:10px;"><span>${item.title}</span><span style="font-size:10px; color:#888;">${item.month.toUpperCase()} • ${item.date}</span></h4><img src="https://img.youtube.com/vi/${vid}/mqdefault.jpg" style="width:100%; border-radius:10px;"><button onclick="navigator.clipboard.writeText('${item.link}'); alert('Copied!')">Copy Link</button><button onclick="window.open('${item.link}', '_blank')" style="border-color:red; color:red; margin-top:8px;">Watch Now</button></div>`;
+            });
+        }
+    });
+    content.innerHTML = html || "No records found.";
+}
+
+// --- CUSTOMER PORTFOLIO ---
+function openCustomerSection(section) {
+    navigateTo('customerResults');
+    document.getElementById("sectionTitle").innerText = section.replace("_"," ").toUpperCase();
+    const resultsContent = document.getElementById("resultsContent");
+    resultsContent.innerHTML = "";
+    
+    const subs = ["2-5kg","5-10kg","10-15kg","15-20kg","20-25kg","25-30kg","30-35kg","35-40kg","40-45kg","45-50kg"];
+    subs.forEach(sub => {
+        const div = document.createElement("div");
+        div.innerHTML = `<h3 style="margin-top:30px; border-bottom:1px solid #333;">${sub} Target</h3><div class="grid-layout" id="row_${section}_${sub.replace('-','_')}"></div>`;
+        resultsContent.appendChild(div);
+        
+        db.collection("customerResults").doc(section).collection(sub).onSnapshot(snap => {
+            const row = document.getElementById(`row_${section}_${sub.replace('-','_')}`);
+            row.innerHTML = "";
+            snap.forEach(doc => {
+                const url = doc.data().url;
+                const card = document.createElement("div");
+                card.className = "result-card";
+                card.innerHTML = `<img src="${url}" onclick="openImageModal('${url}')">`;
+                row.appendChild(card);
+            });
+        });
+    });
+}
+
+// --- UTILITIES ---
+function openImageModal(url) { 
+    document.getElementById("imageModal").style.display="flex"; 
+    document.getElementById("modalImg").src = url; 
+    history.pushState({modal: true}, "", "#view-image"); 
+}
+
+function clearSearchField() {
+    document.getElementById("globalSearch").value = "";
+    document.getElementById("searchResults").classList.add('hidden');
+    document.getElementById("clearSearch").style.display = "none";
+}
+
+function showLogin(t) { t==='customer' ? navigateTo('customerDashboard') : navigateTo('businessLogin'); }
+function goHome() { navigateTo('home'); }
+function goDashboard() { navigateTo('businessDashboard'); }
+function openMessages() { navigateTo('messagePage'); }
+function copyText(id) { navigator.clipboard.writeText(document.getElementById(id).value); alert("Copied!"); }
+document.getElementById("imageModal").onclick = function() { this.style.display = "none"; };
+
+// --- LOGIN HANDLER ---
+document.getElementById("loginForm").onsubmit = (e) => {
+    e.preventDefault();
+    const email = document.getElementById("bEmail").value, pass = document.getElementById("bPass").value, remember = document.getElementById("rememberMe").checked;
+    const persistence = remember ? firebase.auth.Auth.Persistence.LOCAL : firebase.auth.Auth.Persistence.SESSION;
+    
+    auth.setPersistence(persistence).then(() => auth.signInWithEmailAndPassword(email, pass))
+        .then(() => navigateTo('businessDashboard'))
+        .catch(err => alert("Access Denied: " + err.message));
+};
+
+history.replaceState({screen: 'home'}, "", "#home");
+</script>
+</body>
+</html>
