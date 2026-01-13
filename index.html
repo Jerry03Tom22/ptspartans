@@ -191,6 +191,10 @@ button:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(2
         <div class="action-card" onclick="openCustomerSection('weight_gain')"><h3>Weight Gain</h3></div>
         <div class="action-card" onclick="openCustomerSection('weight_loss')"><h3>Weight Loss</h3></div>
         <div class="action-card" onclick="openCustomerSection('skin')"><h3>Skin Results</h3></div>
+      <div class="action-card" onclick="openWorkoutPage()">
+  <h3>🏋️ WORKOUTS</h3>
+</div>
+
     </div>
     <button onclick="goHome()" style="border:none; margin-top:30px;">Exit</button>
 </div>
@@ -205,7 +209,83 @@ button:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(2
     <img id="modalImg" src="" style="max-width:90%; max-height:80vh; border:2px solid var(--gold);">
 </div>
 
+<div class="container hidden" id="workoutPage">
+  <h2 style="color:var(--gold)">Workout Library</h2>
+
+  <div class="search-container">
+    <input type="text" id="workoutSearch"
+      placeholder="🔍 Search workout (abs, cardio, leg...)"
+      oninput="filterWorkouts()">
+  </div>
+
+  <div id="workoutContent" class="grid-layout"></div>
+
+  <button onclick="navigateTo('customerDashboard')">Back</button>
+</div>
+
+
 <script>
+
+  let allWorkouts = [];
+
+function openWorkoutPage() {
+    navigateTo('workoutPage');
+    loadWorkouts();
+}
+
+async function loadWorkouts() {
+    const box = document.getElementById("workoutContent");
+    box.innerHTML = "<p>Loading workouts...</p>";
+    allWorkouts = [];
+
+    const doc = await db.collection("workouts").doc("all").get();
+    if (!doc.exists) {
+        box.innerHTML = "<p>No workouts available.</p>";
+        return;
+    }
+
+    const d = doc.data();
+    for (let i = 1; i <= 50; i++) {
+        if (d["link" + i]) {
+            allWorkouts.push({
+                title: d["title" + i] || "Workout",
+                link: d["link" + i],
+                date: d["date" + i] || ""
+            });
+        }
+    }
+    renderWorkouts(allWorkouts);
+}
+
+function renderWorkouts(list) {
+    const box = document.getElementById("workoutContent");
+    box.innerHTML = "";
+
+    list.forEach(w => {
+        const vid = w.link.match(/(?:v=|be\/)([^&\s]+)/)?.[1];
+        box.innerHTML += `
+        <div class="action-card">
+            <h4 style="color:var(--gold)">
+                ${w.title}
+                <span class="video-date">${w.date}</span>
+            </h4>
+            <img src="https://img.youtube.com/vi/${vid}/mqdefault.jpg"
+                 style="width:100%; border-radius:10px">
+            <button onclick="window.open('${w.link}','_blank')">
+                Watch
+            </button>
+        </div>`;
+    });
+}
+
+function filterWorkouts() {
+    const q = document.getElementById("workoutSearch").value.toLowerCase();
+    const filtered = allWorkouts.filter(w =>
+        w.title.toLowerCase().includes(q)
+    );
+    renderWorkouts(filtered);
+}
+
 // --- GLOBAL VARIABLES & FIREBASE ---
 const firebaseConfig = { apiKey: "AIzaSyBUvB56mbM2lxz4m8F7n7dB1aWi97xQOGQ", authDomain: "dreamlife-wellness-club.firebaseapp.com", projectId: "dreamlife-wellness-club" };
 firebase.initializeApp(firebaseConfig);
@@ -458,3 +538,4 @@ history.replaceState({screen: 'home'}, "", "#home");
 </body>
 
 </html>
+
